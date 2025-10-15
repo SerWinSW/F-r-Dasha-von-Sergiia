@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вопросы для самой прекрасной Дамы 💖</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <!-- Красивый шрифт -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Pacifico&family=Comfortaa:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: linear-gradient(135deg, #ffc0cb, #ffb6c1, #ffe4e1);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "Comfortaa", cursive;
+      }
+
+      .menu-box,
+      .question-box {
+        background: white;
+        padding: 40px;
+        border-radius: 25px;
+        text-align: center;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
+        max-width: 500px;
+        position: relative;
+        animation: fadeIn 1s ease;
+      }
+
+      h1 {
+        font-family: "Pacifico", cursive;
+        color: #ff1493;
+        margin-bottom: 20px;
+      }
+
+      h2 {
+        color: #ff1493;
+        margin-bottom: 25px;
+      }
+
+      .btn-love {
+        background-color: #ff69b4;
+        border: none;
+        margin: 8px;
+        padding: 12px 20px;
+        font-size: 1.1rem;
+        color: white;
+        border-radius: 15px;
+        transition: 0.3s;
+      }
+
+      .btn-love:hover {
+        background-color: #ff1493;
+        transform: scale(1.05);
+      }
+
+      .message {
+        font-size: 1.2rem;
+        color: #ff1493;
+        margin-top: 20px;
+        white-space: pre-line;
+      }
+
+      .heart {
+        position: fixed;
+        font-size: 24px;
+        animation: floatUp 3s linear;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-300px) scale(1.8);
+          opacity: 0;
+        }
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .img-box img {
+        max-width: 100%;
+        border-radius: 15px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="menu-box" id="main-menu">
+      <h1>Вопросы для самой прекрасной Дамы 💕</h1>
+      <p>Пройди тест и узнай — настоящая ли ты Даша Ефремова 😍</p>
+      <button class="btn-love" onclick="startQuiz()">Пройти тест 💫</button>
+    </div>
+
+    <div class="question-box" id="quiz-box" style="display: none">
+      <h2 id="question"></h2>
+      <div id="buttons"></div>
+      <div class="message" id="message"></div>
+    </div>
+
+    <script>
+      const questions = [
+        {
+          text: "Какие цветы выберет Даша? 🌸",
+          options: [
+            "Тюльпаны 🌷",
+            "Ромашки 🌼",
+            "Пионы 🌺",
+            "Красные розы 🌹",
+            "Лилии 💐",
+          ],
+          correct: ["Пионы 🌺", "Красные розы 🌹"],
+        },
+        {
+          text: "Какое животное больше всего нравится Даше? 🐾",
+          options: ["Кошка сфинкс 😻", "Собака 🐶", "Панда 🐼", "Попугай 🦜"],
+          correct: ["Кошка сфинкс 😻"],
+        },
+        {
+          text: "Как видит себя Даша? 😉",
+          options: [
+            "Самая красивая 💋",
+            "Самая добрая 🌸",
+            "Самая лучшая 😎",
+            "Всё сразу 😍",
+          ],
+          correct: ["Самая добрая 🌸"],
+          special: true,
+        },
+        {
+          text: "Какие мечты есть у Даши? 💭 (Можно выбрать два варианта)",
+          options: [
+            "Сдать на права 🚗",
+            "Муж-миллионер 💸",
+            "Машина за 500 000 евро 🚙",
+            "Новый мир 🌍",
+            "Муж, который будет любить котиков и Дашу 🐱💖",
+          ],
+          correct: [
+            "Сдать на права 🚗",
+            "Муж, который будет любить котиков и Дашу 🐱💖",
+          ],
+          multi: true,
+        },
+        {
+          text: "Когда ты бы вышла замуж? 💍",
+          options: ["18-20", "20-23", "23-25", "25-30", "Никогда 😅"],
+          correct: [],
+        },
+      ];
+
+      let currentQuestion = 0;
+      let answers = [];
+
+      function startQuiz() {
+        document.getElementById("main-menu").style.display = "none";
+        document.getElementById("quiz-box").style.display = "block";
+        loadQuestion();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        const questionEl = document.getElementById("question");
+        const buttonsEl = document.getElementById("buttons");
+        const messageEl = document.getElementById("message");
+
+        messageEl.innerText = "";
+        buttonsEl.innerHTML = "";
+        questionEl.innerText = q.text;
+
+        if (q.multi) {
+          q.options.forEach((option) => {
+            const btn = document.createElement("button");
+            btn.className = "btn btn-love";
+            btn.innerText = option;
+            btn.onclick = () => btn.classList.toggle("active");
+            buttonsEl.appendChild(btn);
+          });
+
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "btn btn-love";
+          nextBtn.innerText = "Далее ➡️";
+          nextBtn.onclick = () => {
+            const selected = Array.from(
+              buttonsEl.querySelectorAll(".active")
+            ).map((b) => b.innerText);
+            answers.push(selected.join(", "));
+            showHearts();
+            nextQuestion();
+          };
+          buttonsEl.appendChild(document.createElement("br"));
+          buttonsEl.appendChild(nextBtn);
+        } else {
+          q.options.forEach((option) => {
+            const btn = document.createElement("button");
+            btn.className = "btn btn-love";
+            btn.innerText = option;
+            btn.onclick = () => handleAnswer(option);
+            buttonsEl.appendChild(btn);
+          });
+        }
+      }
+
+      function handleAnswer(answer) {
+        const q = questions[currentQuestion];
+        const messageEl = document.getElementById("message");
+
+        if (q.special && answer === "Самая добрая 🌸") {
+          messageEl.innerText = "Точно самая лучшая! 😍";
+          showHearts();
+          setTimeout(() => nextQuestion(), 1500);
+        } else {
+          if (!answer.toLowerCase().includes("нет")) showHearts();
+          messageEl.innerText = "Отличный выбор 💖";
+          answers.push(answer);
+          setTimeout(() => nextQuestion(), 1200);
+        }
+      }
+
+      function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion >= questions.length) {
+          showFinalMessage();
+        } else {
+          loadQuestion();
+        }
+      }
+
+      function showFinalMessage() {
+        const quizBox = document.getElementById("quiz-box");
+        quizBox.innerHTML = `
+          <h2>Ты прошла игру 💫</h2>
+          <p class="message">Вот твои ответы, Даша:</p>
+          <ul class="list-group text-start mb-3">
+            ${questions
+              .map(
+                (q, i) =>
+                  `<li class="list-group-item"><b>${q.text}</b><br>Ответ: ${answers[i]}</li>`
+              )
+              .join("")}
+          </ul>
+          <p class="message">
+            Сергей не просто так убивался и делал этот сайт для тебя 💖  
+            Я стремлюсь тебя удивлять, потому что люблю.  
+            И я всё это делаю, чтобы ты улыбалась и была счастлива 😊  
+            <br><br>
+            Знаю, что у тебя ко мне ничего нет,  
+            поэтому я не смогу быть рядом с тобой как парень…  
+            но как друг — смогу ❤️  
+            <br><br>
+            Надеюсь, тебе понравилось 💫  
+            Напиши мне, как тебе 😌
+          </p>
+        `;
+      }
+
+      function showHearts() {
+        for (let i = 0; i < 6; i++) {
+          const heart = document.createElement("div");
+          heart.className = "heart";
+          heart.innerText = "💖";
+          heart.style.left = Math.random() * window.innerWidth + "px";
+          heart.style.top = Math.random() * window.innerHeight + "px";
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 3000);
+        }
+      }
+    </script>
+  </body>
+</html>
